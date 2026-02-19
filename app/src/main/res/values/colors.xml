@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ─── Brand Colors ─────────────────────────────── -->
+    <!-- Calm indigo — matches VouchPrimary in Color.kt -->
+    <color name="vouch_primary">#5B5FEF</color>
+    <color name="vouch_primary_light">#8B8FF7</color>
+    <color name="vouch_primary_dark">#3A3ECC</color>
+
+    <!-- Teal-green — success, approved -->
+    <color name="vouch_secondary">#22C5A0</color>
+
+    <!-- Soft red — errors, denied -->
+    <color name="vouch_error">#EF5B5B</color>
+
+    <!-- Amber — warnings, approaching limit -->
+    <color name="vouch_warning">#EFA945</color>
+
+    <!-- ─── Backgrounds ───────────────────────────────── -->
+    <!-- Off-white main background -->
+    <color name="vouch_background">#F7F7FB</color>
+
+    <!-- Pure white cards -->
+    <color name="vouch_surface">#FFFFFF</color>
+
+    <!-- Light grey bento cards -->
+    <color name="vouch_surface_variant">#F0F0F7</color>
+
+    <!-- ─── Text ──────────────────────────────────────── -->
+    <!-- Deep navy-black headings -->
+    <color name="vouch_on_background">#1A1A2E</color>
+
+    <!-- Slightly lighter body text -->
+    <color name="vouch_on_surface">#2D2D44</color>
+
+    <!-- Muted grey secondary labels -->
+    <color name="vouch_on_surface_muted">#8B8BA0</color>
+
+    <!-- ─── Dark theme ────────────────────────────────── -->
+    <color name="vouch_dark_background">#0F0F1A</color>
+    <color name="vouch_dark_surface">#1A1A2E</color>
+    <color name="vouch_dark_surface_variant">#252540</color>
+    <color name="vouch_dark_on_background">#F0F0FF</color>
+
+    <!-- ─── Gamification ─────────────────────────────── -->
+    <color name="vouch_gold">#FFD700</color>
+    <color name="vouch_silver">#C0C0C0</color>
+    <color name="vouch_bronze">#CD7F32</color>
+    <color name="vouch_lock_red">#FF4757</color>
+
+    <!-- ─── Utility ───────────────────────────────────── -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

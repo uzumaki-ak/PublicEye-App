@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vouch</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_label">!!! ENABLE VOUCH BLOCKER !!!</string>
+    <string name="accessibility_service_description">Required to block apps when you reach your limit. Vouch ONLY checks the name of the app you are opening.</string>
+
+    <!-- Permissions rationale -->
+    <string name="usage_permission_title">Allow Usage Access</string>
+    <string name="usage_permission_body">Vouch needs to see which apps you\'re using to track your daily limits.</string>
+    <string name="accessibility_permission_title">Allow Accessibility Access</string>
+    <string name="accessibility_permission_body">Vouch uses this to show the lock screen over apps.</string>
+    <string name="notification_permission_title">Allow Notifications</string>
+    <string name="notification_permission_body">Required for alerts and unlock requests.</string>
+
+    <!-- Notification channels -->
+    <string name="channel_requests_name">Unlock Requests</string>
+    <string name="channel_requests_desc">Notifications when a friend needs more time</string>
+    <string name="channel_results_name">Request Results</string>
+    <string name="channel_results_desc">Notifications when your friends vote on your request</string>
+    <string name="channel_monitor_name">Usage Monitor</string>
+    <string name="channel_monitor_desc">Keeps the usage tracker running in the background</string>
+
+    <string name="loading">Loading…</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+</resources>

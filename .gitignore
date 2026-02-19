@@ -1,0 +1,33 @@
+gitignore
+# IDE
+.idea/
+*.iml
+.gradle/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+cmake-build-debug/
+
+# Build
+build/
+**/build/
+
+# Android Studio
+*.iws
+*.ipr
+/out/
+
+# Signing files
+*.jks
+*.keystore
+
+# Log files
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets (Add any specific keys here)
+google-services.json
