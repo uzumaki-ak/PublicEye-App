@@ -1,145 +1,81 @@
-# Vouch Android
+# FocusPact (Android) 📵🤝
 
-Native Android app for **Vouch** — the social screen time accountability app.
-Stack: Kotlin + Jetpack Compose + Hilt + Room + Retrofit + Socket.io + CameraX
+**FocusPact** is a social screen time accountability app that turns productivity into a team effort. Unlike traditional app blockers that are easy to ignore, FocusPact requires your friends to "vouch" for you before you can unlock restricted apps.
 
----
+## 🌟 Key Features
 
-## Prerequisites
+- **Social App Blocking**: Set daily limits on distracting apps. Once hit, you must request more time from your "Circle."
+- **The Walk of Shame**: A real-time feed showing every time a member of your circle hits their limit or tries to bypass the lock.
+- **Proof-of-Focus**: Requesting extra time requires a photo and a justification message—your friends vote live on whether your reason is valid.
+- **Tamper Detection**: If you disable permissions or force-stop the app to cheat, your friends receive an immediate alert.
+- **Competitive Leaderboards**: Rank against your friends based on discipline and time saved.
 
-- Android Studio Hedgehog (2023.1.1) or newer
-- JDK 17
-- Android device or emulator running API 26+ (Android 8.0+)
-- Backend running (see vouch-backend README)
+## 🛠 Tech Stack
 
----
-
-## 1. Setup google-services.json (for FCM)
-
-1. Go to Firebase Console → your project → Project Settings → Your Apps
-2. Add an Android app with package `com.vouch.app`
-3. Download `google-services.json`
-4. Place it in `vouch-android/app/` folder
-
-> ⚠️ Without this file, the build will fail. FCM needs it even if you don't use Firestore/Analytics.
+- **UI**: Jetpack Compose (Modern, declarative UI)
+- **DI**: Hilt (Dependency Injection)
+- **Local DB**: Room (Offline queueing and caching)
+- **Networking**: Retrofit + OKHttp + Socket.io (Real-time updates)
+- **Background**: Foreground Services + WorkManager (Persistent monitoring)
+- **Auth**: Supabase Auth
+- **Push Notifications**: Firebase Cloud Messaging (FCM)
 
 ---
 
-## 2. Set your Backend URL
+## 🚀 Getting Started
 
-Open `app/build.gradle.kts` and update the release URL:
+### 1. Firebase Setup (FCM)
+1. Add a project in the [Firebase Console](https://console.firebase.google.com/).
+2. Add an Android app with package `com.vouch.app`.
+3. Download `google-services.json` and place it in the `app/` directory.
+
+### 2. Backend Connection
+Open `app/build.gradle.kts` and update the `BASE_URL` to point to your hosted backend (e.g., Railway) or your local development IP:
 ```kotlin
-buildConfigField("String", "BASE_URL", "\"https://your-railway-app.railway.app\"")
+buildConfigField("String", "BASE_URL", "\"http://YOUR_IP_ADDRESS:3000\"")
 ```
 
-For debug on **emulator**: `http://10.0.2.2:3000` (already set)
-For debug on **real device over USB**: use your computer's local IP (e.g., `http://192.168.1.100:3000`)
-
----
-
-## 3. Set up Supabase Auth for Android
-
-In `AppModule.kt` or a separate Hilt module, create the Supabase client:
-
-```kotlin
-@Provides @Singleton
-fun provideSupabaseClient(): SupabaseClient = createSupabaseClient(
-    supabaseUrl = "https://your-project.supabase.co",
-    supabaseKey = "your-anon-key"
-) {
-    install(Auth)
-}
-
-@Provides @Singleton
-fun provideAuth(client: SupabaseClient): Auth = client.auth
-```
-
----
-
-## 4. Build & Run
-
+### 3. Build & Install
+Connect your device and run:
 ```bash
-# Open Android Studio → Open → select vouch-android folder
-# Or via command line:
-./gradlew assembleDebug        # Build debug APK
-./gradlew installDebug         # Build and install on connected device
-./gradlew assembleRelease      # Build release APK (requires signing config)
-```
-
-APK output location: `app/build/outputs/apk/debug/app-debug.apk`
-
----
-
-## 5. Required User Permissions Flow
-
-When a user opens Vouch for the first time, they must grant:
-
-1. **Usage Access** — Settings → Apps → Special App Access → Usage Access → Vouch
-2. **Accessibility** — Settings → Accessibility → Installed Services → Vouch App Blocker
-3. **Notifications** — Standard permission dialog on Android 13+
-4. **Camera** — When taking the unlock request photo
-
-The onboarding screen guides the user through all of these with plain language explanations.
-
----
-
-## 6. How App Blocking Works
-
-```
-UsageMonitorService (foreground service, 30s interval)
-    → reads UsageStatsManager for today's app usage
-    → compares to limits fetched from backend
-    → updates lockedApps set
-
-BlockingAccessibilityService (always listening)
-    → receives TYPE_WINDOW_STATE_CHANGED event
-    → checks if new foreground app is in lockedApps
-    → if yes → launches BlockScreen over the top
-
-User taps "Request more time"
-    → opens UnlockRequestScreen
-    → takes photo + writes message
-    → submits to backend
-
-Backend notifies friends via FCM + Socket.io
-    → friend votes approve/deny
-    → backend sends FCM data message to device
-
-FcmService receives unlock command
-    → clears lockedApps
-    → BlockingAccessibilityService stops blocking
+./gradlew installDebug
 ```
 
 ---
 
-## 7. Project Structure
+## 🛡 Mandatory Permissions
+
+To function correctly, FocusPact requires:
+1. **Usage Access**: To track time spent in apps like Instagram or YouTube.
+2. **Accessibility Service**: To trigger the lock screen overlay instantly.
+3. **Overlay (Appear on top)**: Fallback blocking mechanism for Samsung/Android 13+ devices.
+4. **Notifications**: To receive "Unlock Approved" signals from your friends.
+
+---
+
+## 📲 Sharing with Friends
+
+Since this app is built for direct social accountability, you can share the APK directly:
+1. Generate a signed APK: `Build > Generate Signed Bundle / APK` in Android Studio.
+2. Send the `.apk` file to your friends via WhatsApp, Telegram, or Drive.
+3. Instruct them to enable **"Install from unknown sources"** in their phone settings to install.
+
+---
+
+## 🏗 Project Structure
 
 ```
 app/src/main/java/com/vouch/app/
-├── VouchApp.kt              — Application class, notification channels
-├── MainActivity.kt          — Single activity host
+├── VouchApp.kt              — Firebase & Channel Initialization
+├── MainActivity.kt          — Navigation Host & FCM Sync
 ├── core/
-│   ├── network/             — Retrofit API client and service
-│   ├── data/
-│   │   ├── local/           — Room DB for offline queue
-│   │   └── prefs/           — DataStore session manager
-│   ├── di/                  — Hilt DI module
-│   ├── service/             — Foreground services (usage monitor, blocking, FCM)
-│   └── utils/               — Extensions and permission helpers
+│   ├── network/             — API Service & Interceptors
+│   ├── service/             — Usage Monitor, Blocker, & FCM Services
+│   └── utils/               — Permission Helpers
 └── ui/
-    ├── theme/               — Colors, typography, shapes
-    ├── components/          — Reusable Compose components
-    ├── navigation/          — NavGraph with all routes
-    └── screens/             — All app screens with ViewModels
+    ├── screens/
+    │   ├── home/            — Dashboard & Limits Summary
+    │   ├── unlock/          — The Block Screen & Request Form
+    │   └── feed/            — The "Walk of Shame" History
+    └── theme/               — Vouch Brand Design System
 ```
-
----
-
-## 8. Sharing the APK
-
-Since you're sharing with friends (no Play Store):
-1. Build release: `./gradlew assembleRelease`
-2. Sign the APK (Android Studio → Build → Generate Signed APK)
-3. Share the `.apk` file via WhatsApp, Telegram, Google Drive etc.
-4. Friends must enable "Install from unknown sources" in their phone settings
-5. If sharing via link, they can download and tap to install directly
