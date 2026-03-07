@@ -32,7 +32,7 @@ class ApiClient @Inject constructor(
         OkHttpClient.Builder()
             .addInterceptor(authInterceptor)   // adds Bearer token to every request
             .addInterceptor(logging)
-            .connectTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(60, TimeUnit.SECONDS) // longer write timeout for photo uploads
             .build()

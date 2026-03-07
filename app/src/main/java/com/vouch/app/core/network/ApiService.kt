@@ -15,7 +15,16 @@ data class ApiResponse<T>(val success: Boolean, val data: T?, val message: Strin
 data class LoginRequest(val supabase_token: String)
 data class LoginResponse(val token: String, val user: UserDto)
 data class UserDto(val id: String, val display_name: String, val email: String, val avatar_url: String?, val is_new: Boolean = false)
-data class ProfileDto(val id: String, val display_name: String, val avatar_url: String?, val email: String, val timezone: String, val has_fcm_token: Boolean)
+data class ProfileDto(
+    val id: String,
+    val display_name: String,
+    val avatar_url: String?,
+    val email: String,
+    val timezone: String,
+    val has_fcm_token: Boolean,
+    val total_limit_seconds: Int? = null,
+    val total_usage_seconds: Int? = null
+)
 data class UpdateProfileRequest(val display_name: String? = null, val avatar_url: String? = null, val timezone: String? = null)
 data class FcmTokenRequest(val fcm_token: String)
 
@@ -52,6 +61,7 @@ data class AckRequest(val command_id: String, val device_id: String)
 data class UsageEvent(val app_id: String, val start_time: String, val end_time: String, val duration_seconds: Int)
 data class UsageReportRequest(val events: List<UsageEvent>)
 data class TamperEventRequest(val type: String, val details: String? = null)
+data class TodayStatsDto(val total_limit_seconds: Int, val total_usage_seconds: Int)
 data class UsageEventDto(
     val id: String,
     val type: String,
@@ -78,6 +88,9 @@ interface ApiService {
 
     @GET("users/me")
     suspend fun getMe(): Response<ApiResponse<ProfileDto>>
+
+    @GET("users/stats/today")
+    suspend fun getTodayStats(): Response<ApiResponse<TodayStatsDto>>
 
     @PATCH("users/me")
     suspend fun updateMe(@Body body: UpdateProfileRequest): Response<ApiResponse<ProfileDto>>

@@ -30,6 +30,7 @@ class SessionManager @Inject constructor(
         private val KEY_DISPLAY_NAME = stringPreferencesKey("display_name")
         private val KEY_EMAIL = stringPreferencesKey("email")
         private val KEY_AVATAR_URL = stringPreferencesKey("avatar_url")
+        private val KEY_PENDING_DISPLAY_NAME = stringPreferencesKey("pending_display_name")
     }
 
     // Reactive flow of the current JWT token — null if logged out
@@ -63,6 +64,20 @@ class SessionManager @Inject constructor(
 
     // Get current user's display name
     suspend fun getDisplayName(): String? = context.dataStore.data.first()[KEY_DISPLAY_NAME]
+
+    suspend fun savePendingDisplayName(displayName: String) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_PENDING_DISPLAY_NAME] = displayName
+        }
+    }
+
+    suspend fun getPendingDisplayName(): String? = context.dataStore.data.first()[KEY_PENDING_DISPLAY_NAME]
+
+    suspend fun clearPendingDisplayName() {
+        context.dataStore.edit { prefs ->
+            prefs.remove(KEY_PENDING_DISPLAY_NAME)
+        }
+    }
 
     // Clear all session data on logout
     suspend fun clearSession() {
