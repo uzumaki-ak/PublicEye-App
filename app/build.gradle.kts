@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.google.services) // Fixed: Applied missing Google Services plugin
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -25,13 +25,13 @@ android {
     buildTypes {
         debug {
             isDebuggable = true
-            buildConfigField("String", "BASE_URL", "\"http://192.168.1.104:3000\"")
+            buildConfigField("String", "BASE_URL", "\"https://vouch-backend-d794.onrender.com\"")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            buildConfigField("String", "BASE_URL", "\"https://your-railway-app.railway.app\"")
+            buildConfigField("String", "BASE_URL", "\"https://vouch-backend-d794.onrender.com\"")
         }
     }
 
@@ -95,7 +95,6 @@ dependencies {
     implementation(libs.hilt.work)
     ksp(libs.hilt.work.compiler)
 
-    // Firebase (Fixed: Correct way to import BoM and Messaging)
     implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
     implementation("com.google.firebase:firebase-messaging")
     implementation("com.google.firebase:firebase-analytics")
