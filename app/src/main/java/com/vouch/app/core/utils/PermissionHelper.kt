@@ -6,6 +6,7 @@
 package com.vouch.app.core.utils
 
 import android.app.AppOpsManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -30,7 +31,14 @@ object PermissionHelper {
     // Check if the Accessibility Service is enabled
     // Checks the global accessibility settings for our service class name
     fun hasAccessibilityPermission(context: Context): Boolean {
-        val serviceName = "${context.packageName}/.core.service.BlockingAccessibilityService"
+        val component = ComponentName(
+            context.packageName,
+            "${context.packageName}.core.service.BlockingAccessibilityService"
+        )
+        val flattenedNames = setOf(
+            component.flattenToString(),
+            component.flattenToShortString()
+        )
         val enabledServices = Settings.Secure.getString(
             context.contentResolver,
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
@@ -39,7 +47,10 @@ object PermissionHelper {
         val colonSplitter = TextUtils.SimpleStringSplitter(':')
         colonSplitter.setString(enabledServices)
         while (colonSplitter.hasNext()) {
-            if (colonSplitter.next().equals(serviceName, ignoreCase = true)) return true
+            val enabledService = colonSplitter.next()
+            if (flattenedNames.any { it.equals(enabledService, ignoreCase = true) }) {
+                return true
+            }
         }
         return false
     }
