@@ -1,9 +1,6 @@
-// ui/components/VouchCard.kt
-// Reusable card with the signature Vouch rounded bento-box style.
-// Use this everywhere instead of raw Card() for visual consistency.
-
 package com.vouch.app.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,23 +11,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun VouchCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    elevation: Dp = 0.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val cardModifier = if (onClick != null) {
+        modifier.fillMaxWidth().then(Modifier.clickable(onClick = onClick))
+    } else {
+        modifier.fillMaxWidth()
+    }
+
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,  // 24dp rounded corners = bento style
+        modifier = cardModifier,
+        shape = MaterialTheme.shapes.medium, // 16dp rounded corners
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = elevation),
-        onClick = onClick ?: {},
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp) // Flat, modern look
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

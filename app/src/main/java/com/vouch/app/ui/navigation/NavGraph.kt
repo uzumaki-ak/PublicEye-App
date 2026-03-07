@@ -118,7 +118,8 @@ fun NavGraph(isLoggedIn: Boolean) {
             composable(Screen.Home.route) {
                 HomeScreen(
                     onNavigateToLimits = { navController.navigate(Screen.Limits.route) },
-                    onNavigateToFeed = { navController.navigate(Screen.Feed.route) }
+                    onNavigateToFeed = { navController.navigate(Screen.Feed.route) },
+                    onNavigateToProfile = { navController.navigate(Screen.Profile.route) }
                 )
             }
             composable(Screen.Friends.route) {
