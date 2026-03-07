@@ -27,7 +27,6 @@ fun LimitsScreen(
 
     var showCreateDialog by remember { mutableStateOf(false) }
 
-    // Identify apps that already have limits
     val limitedPackages = remember(limits) {
         limits.flatMap { it.target_apps }.toSet()
     }
@@ -111,7 +110,8 @@ fun LimitsScreen(
             alreadyLimitedApps = limitedPackages,
             onDismiss = { showCreateDialog = false },
             onCreate = { apps, seconds ->
-                viewModel.createLimit(apps, seconds, listOf(1, 2, 3, 4, 5))
+                // Fixed: Now applies to ALL 7 days of the week (0-6)
+                viewModel.createLimit(apps, seconds, listOf(0, 1, 2, 3, 4, 5, 6))
                 showCreateDialog = false
             }
         )
@@ -129,7 +129,6 @@ private fun CreateLimitDialog(
     var sliderValue by remember { mutableStateOf(60f) }
     var searchQuery by remember { mutableStateOf("") }
 
-    // Filter out apps that are already limited and apply search
     val availableApps = installedApps.filter { it.packageName !in alreadyLimitedApps }
     val filteredApps = availableApps.filter { 
         it.name.contains(searchQuery, ignoreCase = true) || it.packageName.contains(searchQuery, ignoreCase = true)
@@ -149,10 +148,8 @@ private fun CreateLimitDialog(
                 )
                 Spacer(Modifier.height(16.dp))
                 
-                if (filteredApps.isEmpty() && availableApps.isNotEmpty()) {
-                    Text("No apps found matching \"$searchQuery\"", style = MaterialTheme.typography.bodyMedium)
-                } else if (availableApps.isEmpty()) {
-                    Text("All installed apps already have limits!", style = MaterialTheme.typography.bodyMedium)
+                if (availableApps.isEmpty()) {
+                    Text("All apps already have limits!", style = MaterialTheme.typography.bodyMedium)
                 }
 
                 LazyColumn(modifier = Modifier.weight(1f)) {

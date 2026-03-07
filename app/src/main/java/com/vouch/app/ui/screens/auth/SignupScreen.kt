@@ -68,6 +68,15 @@ fun SignupScreen(
             shape = MaterialTheme.shapes.medium
         )
 
+        if (state is AuthState.EmailConfirmationRequired) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                (state as AuthState.EmailConfirmationRequired).message,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
         if (state is AuthState.Error) {
             Spacer(Modifier.height(8.dp))
             Text((state as AuthState.Error).message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)

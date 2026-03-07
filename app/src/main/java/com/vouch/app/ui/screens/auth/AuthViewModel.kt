@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.vouch.app.core.data.prefs.SessionManager
 import com.vouch.app.core.network.ApiService
 import com.vouch.app.core.network.LoginRequest
+import com.vouch.app.core.network.UpdateProfileRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.providers.builtin.Email
@@ -20,6 +21,7 @@ sealed class AuthState {
     object Idle : AuthState()
     object Loading : AuthState()
     object Success : AuthState()
+    data class EmailConfirmationRequired(val message: String) : AuthState()
     data class Error(val message: String) : AuthState()
 }
 
@@ -44,20 +46,35 @@ class AuthViewModel @Inject constructor(
                 }
 
                 val supabaseToken = supabaseAuth.currentSessionOrNull()?.accessToken
-                    ?: throw Exception("No Supabase session after signup")
+                if (supabaseToken == null) {
+                    if (displayName.isNotBlank()) {
+                        sessionManager.savePendingDisplayName(displayName)
+                    }
+                    _state.value = AuthState.EmailConfirmationRequired(
+                        "Account created. Check your email, confirm the signup, then come back and sign in."
+                    )
+                    return@launch
+                }
 
                 val response = apiService.login(LoginRequest(supabaseToken))
                 val body = response.body()
 
                 if (response.isSuccessful && body?.success == true && body.data != null) {
                     val loginData = body.data
+                    val resolvedDisplayName = displayName.ifBlank { loginData.user.display_name }
                     sessionManager.saveSession(
                         token = loginData.token,
                         userId = loginData.user.id,
-                        displayName = displayName.ifBlank { loginData.user.display_name },
+                        displayName = resolvedDisplayName,
                         email = loginData.user.email,
                         avatarUrl = loginData.user.avatar_url
                     )
+                    if (displayName.isNotBlank() && displayName != loginData.user.display_name) {
+                        try {
+                            apiService.updateMe(UpdateProfileRequest(display_name = displayName))
+                        } catch (_: Exception) { }
+                    }
+                    sessionManager.clearPendingDisplayName()
                     _state.value = AuthState.Success
                 } else {
                     _state.value = AuthState.Error(body?.error ?: "Signup failed")
@@ -86,13 +103,21 @@ class AuthViewModel @Inject constructor(
 
                 if (response.isSuccessful && body?.success == true && body.data != null) {
                     val loginData = body.data
+                    val pendingDisplayName = sessionManager.getPendingDisplayName()?.trim().orEmpty()
+                    val resolvedDisplayName = pendingDisplayName.ifBlank { loginData.user.display_name }
                     sessionManager.saveSession(
                         token = loginData.token,
                         userId = loginData.user.id,
-                        displayName = loginData.user.display_name,
+                        displayName = resolvedDisplayName,
                         email = loginData.user.email,
                         avatarUrl = loginData.user.avatar_url
                     )
+                    if (pendingDisplayName.isNotBlank() && pendingDisplayName != loginData.user.display_name) {
+                        try {
+                            apiService.updateMe(UpdateProfileRequest(display_name = pendingDisplayName))
+                        } catch (_: Exception) { }
+                    }
+                    sessionManager.clearPendingDisplayName()
                     _state.value = AuthState.Success
                 } else {
                     _state.value = AuthState.Error(body?.error ?: "Login failed")
