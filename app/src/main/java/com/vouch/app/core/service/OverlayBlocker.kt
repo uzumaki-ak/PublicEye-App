@@ -15,6 +15,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.vouch.app.ui.BlockingActivity
+import com.vouch.app.R
 
 object OverlayBlocker {
     private var overlayView: View? = null
@@ -43,14 +44,19 @@ object OverlayBlocker {
             else
                 WindowManager.LayoutParams.TYPE_PHONE,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            gravity = Gravity.CENTER
         }
 
-        wm.addView(overlay, params)
-        overlayView = overlay
+        try {
+            wm.addView(overlay, params)
+            overlayView = overlay
+        } catch (e: Exception) {
+            // This usually happens if overlay permission is missing
+        }
     }
 
     fun hide() {
@@ -59,7 +65,9 @@ object OverlayBlocker {
             return
         }
         overlayView?.let { view ->
-            windowManager?.removeView(view)
+            try {
+                windowManager?.removeView(view)
+            } catch (_: Exception) {}
         }
         overlayView = null
         windowManager = null
@@ -68,48 +76,54 @@ object OverlayBlocker {
 
     private fun buildOverlayView(context: Context, packageName: String): View {
         val root = LinearLayout(context).apply {
-            setBackgroundColor(Color.parseColor("#CC0F1222"))
+            setBackgroundColor(Color.parseColor("#EE0D0D0D")) // Match new deep black
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(context, 24), dp(context, 24), dp(context, 24), dp(context, 24))
+            setPadding(dp(context, 32), dp(context, 32), dp(context, 32), dp(context, 32))
         }
 
         val appName = packageName.substringAfterLast(".").replaceFirstChar { it.uppercase() }
 
+        // Icon placeholder (Optional: could add a real lock icon here)
         val title = TextView(context).apply {
-            text = "You reached your $appName limit"
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+            text = "Time's up for $appName"
+            setTextColor(Color.parseColor("#B9FF61")) // Match new lime green
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
             gravity = Gravity.CENTER
+            setTypeface(null, android.graphics.Typeface.BOLD)
         }
 
         val subtitle = TextView(context).apply {
-            text = "Request more time to keep using this app."
-            setTextColor(Color.parseColor("#C7CAD9"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            text = "You've reached your focus limit. Ask your circle for more time or take a break."
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             gravity = Gravity.CENTER
+            setPadding(0, dp(context, 16), 0, dp(context, 32))
         }
 
         val requestBtn = Button(context).apply {
             text = "Request more time"
+            setBackgroundColor(Color.parseColor("#B9FF61"))
+            setTextColor(Color.BLACK)
             setOnClickListener {
                 openBlockingActivity(context, packageName, false)
             }
         }
 
-        val emergencyBtn = Button(context).apply {
+        val emergencyBtn = TextView(context).apply {
             text = "Emergency unlock"
+            setTextColor(Color.parseColor("#9E9E9E"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setPadding(0, dp(context, 24), 0, 0)
+            gravity = Gravity.CENTER
             setOnClickListener {
                 openBlockingActivity(context, packageName, true)
             }
         }
 
         root.addView(title)
-        root.addView(space(context, 12))
         root.addView(subtitle)
-        root.addView(space(context, 24))
         root.addView(requestBtn)
-        root.addView(space(context, 12))
         root.addView(emergencyBtn)
 
         return root
@@ -125,9 +139,6 @@ object OverlayBlocker {
         }
         context.startActivity(intent)
     }
-
-    private fun space(context: Context, dp: Int): View =
-        View(context).apply { layoutParams = LinearLayout.LayoutParams(1, dp(context, dp)) }
 
     private fun dp(context: Context, value: Int): Int =
         TypedValue.applyDimension(
