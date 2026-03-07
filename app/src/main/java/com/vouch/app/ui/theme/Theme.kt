@@ -1,49 +1,34 @@
-// ui/theme/Theme.kt
-// Root Compose theme for Vouch. Applies colors, typography, and shapes
-// to the entire app via MaterialTheme. Supports light and dark mode.
-
 package com.vouch.app.ui.theme
 
-import android.os.Build
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
-// Light color scheme — calm, off-white, indigo accents
-private val LightColorScheme = lightColorScheme(
-    primary = VouchPrimary,
-    onPrimary = androidx.compose.ui.graphics.Color.White,
-    primaryContainer = VouchPrimaryLight.copy(alpha = 0.15f),
-    onPrimaryContainer = VouchPrimaryDark,
-    secondary = VouchSecondary,
-    onSecondary = androidx.compose.ui.graphics.Color.White,
-    background = VouchBackground,
-    onBackground = VouchOnBackground,
-    surface = VouchSurface,
-    onSurface = VouchOnSurface,
-    surfaceVariant = VouchSurfaceVariant,
-    onSurfaceVariant = VouchOnSurfaceMuted,
-    error = VouchError,
-    outline = VouchOnSurfaceMuted.copy(alpha = 0.4f),
+private val DarkColorScheme = darkColorScheme(
+    primary = DarkPrimary,
+    onPrimary = DarkBackground,
+    background = DarkBackground,
+    surface = DarkSurface,
+    onSurface = DarkOnSurface,
+    onSurfaceVariant = DarkOnSurfaceVariant,
+    error = VouchError
 )
 
-// Dark color scheme
-private val DarkColorScheme = darkColorScheme(
-    primary = VouchPrimaryLight,
-    onPrimary = VouchDarkBackground,
-    primaryContainer = VouchPrimary.copy(alpha = 0.2f),
-    onPrimaryContainer = VouchPrimaryLight,
-    secondary = VouchSecondary,
-    onSecondary = VouchDarkBackground,
-    background = VouchDarkBackground,
-    onBackground = VouchDarkOnBackground,
-    surface = VouchDarkSurface,
-    onSurface = VouchDarkOnBackground,
-    surfaceVariant = VouchDarkSurfaceVariant,
-    onSurfaceVariant = VouchOnSurfaceMuted,
-    error = VouchError,
-    outline = VouchOnSurfaceMuted.copy(alpha = 0.3f),
+private val LightColorScheme = lightColorScheme(
+    primary = LightPrimary,
+    onPrimary = LightSurface,
+    background = LightBackground,
+    surface = LightSurface,
+    onSurface = LightOnSurface,
+    onSurfaceVariant = LightOnSurfaceVariant,
+    error = VouchError
 )
 
 @Composable
@@ -52,10 +37,21 @@ fun VouchTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val view = LocalView.current
+    
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            window.statusBarColor = colorScheme.background.toArgb()
+            window.navigationBarColor = colorScheme.background.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = VouchTypography,
+        typography = VouchTypography, // Fixed: use VouchTypography from Type.kt
         shapes = VouchShapes,
         content = content
     )
